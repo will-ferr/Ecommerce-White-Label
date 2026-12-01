@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { EDGE } from './support'
+
 const stores = [
   {
     name: 'Aurora Cosméticos',
     other: 'Terra Café',
-    url: 'http://aurora.localhost:8080/',
+    url: `http://aurora.localhost:${EDGE}/`,
     canvas: 'rgb(251, 245, 247)',
     primary: 'rgb(138, 28, 92)',
     radius: '24px',
@@ -14,7 +16,7 @@ const stores = [
   {
     name: 'Terra Café',
     other: 'Aurora Cosméticos',
-    url: 'http://terra.localhost:8080/',
+    url: `http://terra.localhost:${EDGE}/`,
     canvas: 'rgb(241, 238, 227)',
     primary: 'rgb(138, 75, 18)',
     radius: '0px',
@@ -44,7 +46,7 @@ for (const store of stores) {
 }
 
 test('an address without a store shows a clear page', async ({ page }) => {
-  const response = await page.goto('http://desconhecida.localhost:8080/')
+  const response = await page.goto(`http://desconhecida.localhost:${EDGE}/`)
 
   expect(response?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Loja não encontrada')

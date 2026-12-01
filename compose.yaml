@@ -31,9 +31,9 @@ x-app-env: &app-env
   AUTH_COOKIE_SECURE: "false"
   TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16
   STORE_PUBLIC_SCHEME: http
-  STORE_PUBLIC_PORT: "8080"
-  ADMIN_PUBLIC_URL: http://admin.localhost:8080
-  CONSOLE_PUBLIC_URL: http://console.localhost:8080
+  STORE_PUBLIC_PORT: "${EDGE_PORT:-8080}"
+  ADMIN_PUBLIC_URL: http://admin.localhost:${EDGE_PORT:-8080}
+  CONSOLE_PUBLIC_URL: http://console.localhost:${EDGE_PORT:-8080}
   SMTP_ADDR: mailpit:1025
   SMTP_FROM: nao-responda@plataforma.localhost
   SMTP_REQUIRE_TLS: "false"
@@ -44,7 +44,7 @@ services:
   edge:
     <<: *hardening
     image: nginxinc/nginx-unprivileged:1.31.7-alpine
-    ports: ["127.0.0.1:8080:8080"]
+    ports: ["127.0.0.1:${EDGE_PORT:-8080}:8080"]
     volumes:
       - ./deployments/compose/edge/default.conf:/etc/nginx/conf.d/default.conf:ro
     tmpfs: [/tmp]
@@ -173,8 +173,8 @@ services:
       PLATFORM_DB_USER: app_platform
       PLATFORM_DB_PASSWORD: ${PLATFORM_DB_PASSWORD:?copie .env.example para .env}
       PLATFORM_BASE_DOMAIN: ${PLATFORM_BASE_DOMAIN:-localhost}
-      ADMIN_PUBLIC_URL: http://admin.localhost:8080
-      CONSOLE_PUBLIC_URL: http://console.localhost:8080
+      ADMIN_PUBLIC_URL: http://admin.localhost:${EDGE_PORT:-8080}
+      CONSOLE_PUBLIC_URL: http://console.localhost:${EDGE_PORT:-8080}
     volumes:
       - ./deployments/compose/seed:/seed:ro
     depends_on:
@@ -258,7 +258,7 @@ services:
   mailpit:
     image: axllent/mailpit:v1.34.0
     restart: unless-stopped
-    ports: ["127.0.0.1:8025:8025"]
+    ports: ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
 
   rabbitmq:
     image: rabbitmq:4.4.1-management-alpine

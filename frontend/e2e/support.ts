@@ -5,7 +5,10 @@ import { resolve } from 'node:path'
 import { expect, type Page } from '@playwright/test'
 
 export const PASSWORD = 'cavalo correto bateria grampo'
-export const MAILPIT = 'http://127.0.0.1:8025/api/v1'
+/** Host port of the edge proxy (compose EDGE_PORT). */
+export const EDGE = process.env.EDGE_PORT ?? '8080'
+
+export const MAILPIT = `http://127.0.0.1:${process.env.MAILPIT_PORT ?? '8025'}/api/v1`
 
 export function unique(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@exemplo.test`

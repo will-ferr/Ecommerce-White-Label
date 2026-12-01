@@ -3,6 +3,8 @@ import { resolve } from 'node:path'
 
 import { expect, test, type Page } from '@playwright/test'
 
+import { EDGE, MAILPIT } from './support'
+
 const PASSWORD = 'cavalo correto bateria grampo'
 
 function inviteOwner(slug: string) {
@@ -16,14 +18,14 @@ function inviteOwner(slug: string) {
 
 /** Subjects of the messages Mailpit received for an address. */
 async function mailSubjects(page: Page, to: string): Promise<string[]> {
-  const response = await page.request.get(`http://localhost:8025/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`)
+  const response = await page.request.get(`${MAILPIT}/search?query=${encodeURIComponent(`to:"${to}"`)}`)
   if (!response.ok()) return []
   const body = (await response.json()) as { messages: { Subject: string }[] }
   return body.messages.map((message) => message.Subject)
 }
 
 test('a visitor buys a product and the store ships the order', async ({ page, browser }) => {
-  await page.goto('http://terra.localhost:8080/')
+  await page.goto(`http://terra.localhost:${EDGE}/`)
   await page.getByRole('link', { name: /Café Especial Torra Média/ }).first().click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Café Especial Torra Média')
 
@@ -99,7 +101,7 @@ test('a visitor buys a product and the store ships the order', async ({ page, br
 })
 
 test('product pages are rendered on the server with structured data', async ({ page }) => {
-  const response = await page.goto('http://aurora.localhost:8080/p/serum-facial-vitamina-c')
+  const response = await page.goto(`http://aurora.localhost:${EDGE}/p/serum-facial-vitamina-c`)
   const html = (await response?.text()) ?? ''
 
   expect(response?.status()).toBe(200)
@@ -110,21 +112,21 @@ test('product pages are rendered on the server with structured data', async ({ p
 })
 
 test('a product of one store does not exist in another', async ({ page }) => {
-  const response = await page.goto('http://terra.localhost:8080/p/serum-facial-vitamina-c')
+  const response = await page.goto(`http://terra.localhost:${EDGE}/p/serum-facial-vitamina-c`)
 
   expect(response?.status()).toBe(404)
 })
 
 test('buyers find products without accents and with typos', async ({ page }) => {
-  await page.goto('http://terra.localhost:8080/')
+  await page.goto(`http://terra.localhost:${EDGE}/`)
   await page.getByRole('searchbox', { name: 'Buscar produtos' }).fill('cafe especial')
   await page.getByRole('button', { name: 'Buscar' }).click()
   await expect(page).toHaveURL(/\/busca\?q=cafe/)
   await expect(page.getByRole('link', { name: /Café Especial Torra Média/ }).first()).toBeVisible()
 
-  await page.goto('http://terra.localhost:8080/busca?q=especail')
+  await page.goto(`http://terra.localhost:${EDGE}/busca?q=especail`)
   await expect(page.getByRole('link', { name: /Café Especial Torra Média/ }).first()).toBeVisible()
 
-  await page.goto('http://terra.localhost:8080/busca?q=batom')
+  await page.goto(`http://terra.localhost:${EDGE}/busca?q=batom`)
   await expect(page.getByRole('status')).toHaveText('Nenhum produto encontrado. Tente outras palavras.')
 })

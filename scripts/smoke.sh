@@ -5,7 +5,7 @@ set -uo pipefail
 # Git Bash on Windows would otherwise rewrite URL paths inside arguments.
 export MSYS_NO_PATHCONV=1
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:8080}"
+BASE_URL="${BASE_URL:-http://127.0.0.1:${EDGE_PORT:-8080}}"
 failures=0
 
 pass() { printf 'PASS  %s\n' "$1"; }

@@ -23,9 +23,9 @@ function send(host, method, path, body, token) {
   return new Promise((resolve, reject) => {
     const payload = body === undefined ? undefined : JSON.stringify(body)
     const req = request({
-      host: '127.0.0.1', port: 8080, method, path: `/api/v1${path}`,
+      host: '127.0.0.1', port: Number(process.env.EDGE_PORT ?? 8080), method, path: `/api/v1${path}`,
       headers: {
-        host, origin: `http://${host}:8080`, accept: 'application/json',
+        host, origin: `http://${host}:${process.env.EDGE_PORT ?? 8080}`, accept: 'application/json',
         ...(payload ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) } : {}),
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },

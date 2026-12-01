@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { enrollAuthenticator, mailLink, PASSWORD, tenantctl, totp, unique } from './support'
+import { EDGE, enrollAuthenticator, mailLink, PASSWORD, tenantctl, totp, unique } from './support'
 
 /** Signs in a new platform operator, enrolling the authenticator. */
 async function signInOperator(page: Page) {
@@ -23,7 +23,7 @@ test('an operator creates a store and its owner runs it without database access'
   test.setTimeout(120_000)
   const slug = `e2e${Date.now().toString(36)}`
   const ownerEmail = unique('dona')
-  const store = `http://${slug}.localhost:8080`
+  const store = `http://${slug}.localhost:${EDGE}`
 
   // The platform creates the store and invites its owner from the console.
   await signInOperator(page)
@@ -99,7 +99,7 @@ test('an operator creates a store and its owner runs it without database access'
   expect(await page.locator('main [role="img"]').first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(90, 26, 138)')
   await page.getByRole('link', { name: 'Sobre nós' }).click()
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('Nossa história')
-  const robots = await (await page.request.get(`http://127.0.0.1:8080/robots.txt`, { headers: { host: `${slug}.localhost` } })).text()
+  const robots = await (await page.request.get(`http://127.0.0.1:${EDGE}/robots.txt`, { headers: { host: `${slug}.localhost` } })).text()
   expect(robots).toContain('Sitemap:')
 
   await page.goto(`${store}/p/caneca-branca`)
@@ -131,13 +131,13 @@ test('an operator creates a store and its owner runs it without database access'
 
 test('a customer downloads and then erases their data', async ({ page }) => {
   const email = unique('privacidade')
-  await page.goto('http://aurora.localhost:8080/cadastro')
+  await page.goto(`http://aurora.localhost:${EDGE}/cadastro`)
   await page.getByLabel('Nome').fill('Rui Privado')
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(PASSWORD)
   await page.getByRole('button', { name: 'Criar conta' }).click()
   await page.goto(await mailLink(email, '/verificar-email'))
-  await page.goto('http://aurora.localhost:8080/entrar')
+  await page.goto(`http://aurora.localhost:${EDGE}/entrar`)
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(PASSWORD)
   await page.getByRole('button', { name: 'Entrar' }).click()
@@ -156,7 +156,7 @@ test('a customer downloads and then erases their data', async ({ page }) => {
   await page.getByRole('button', { name: 'Excluir definitivamente' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aurora Cosméticos')
 
-  await page.goto('http://aurora.localhost:8080/entrar')
+  await page.goto(`http://aurora.localhost:${EDGE}/entrar`)
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(PASSWORD)
   await page.getByRole('button', { name: 'Entrar' }).click()

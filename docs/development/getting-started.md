@@ -31,6 +31,8 @@ O ambiente local usa o **Pagamento de teste**, identificado como tal no checkout
 | Prometheus | <http://localhost:9090> |
 | RabbitMQ (usuário `ecommerce`, senha em `.env`) | <http://localhost:15672> |
 
+As portas 8080 (borda) e 8025 (Mailpit) são as padrões. Se outro projeto já as usa, defina `EDGE_PORT` e `MAILPIT_PORT` no `.env` (por exemplo, `EDGE_PORT=8090` e `MAILPIT_PORT=8026`) e use a nova porta nos endereços acima. Os testes de navegador, o smoke e os scripts de carga leem as mesmas variáveis: `EDGE_PORT=8090 MAILPIT_PORT=8026 npm run test:e2e`.
+
 PostgreSQL e Redis ficam acessíveis somente pela rede interna do Docker. Para abrir um terminal no banco:
 
 ```bash

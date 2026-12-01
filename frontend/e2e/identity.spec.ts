@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-import { enrollAuthenticator, mailLink, PASSWORD, tenantctl, totp, unique } from './support'
+import { EDGE, enrollAuthenticator, mailLink, PASSWORD, tenantctl, totp, unique } from './support'
 
 test('a customer signs up, protects the account and signs in again', async ({ page }) => {
   const email = unique('cliente')
 
-  await page.goto('http://aurora.localhost:8080/cadastro')
+  await page.goto(`http://aurora.localhost:${EDGE}/cadastro`)
   await page.getByLabel('Nome').fill('Maria Teste')
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(PASSWORD)
@@ -15,7 +15,7 @@ test('a customer signs up, protects the account and signs in again', async ({ pa
   await page.goto(await mailLink(email, '/verificar-email'))
   await expect(page.getByRole('status')).toContainText('E-mail confirmado')
 
-  await page.goto('http://aurora.localhost:8080/entrar')
+  await page.goto(`http://aurora.localhost:${EDGE}/entrar`)
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill('senha errada de proposito')
   await page.getByRole('button', { name: 'Entrar' }).click()
@@ -44,7 +44,7 @@ test('a customer signs up, protects the account and signs in again', async ({ pa
   await page.getByRole('button', { name: 'Sair' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aurora Cosméticos')
 
-  await page.goto('http://aurora.localhost:8080/conta')
+  await page.goto(`http://aurora.localhost:${EDGE}/conta`)
   await expect(page).toHaveURL(/\/entrar$/)
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(PASSWORD)
@@ -56,14 +56,14 @@ test('a customer signs up, protects the account and signs in again', async ({ pa
 
 test('a customer resets a forgotten password', async ({ page }) => {
   const email = unique('senha')
-  await page.goto('http://terra.localhost:8080/cadastro')
+  await page.goto(`http://terra.localhost:${EDGE}/cadastro`)
   await page.getByLabel('Nome').fill('Rui Teste')
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(PASSWORD)
   await page.getByRole('button', { name: 'Criar conta' }).click()
   await expect(page.getByRole('status')).toContainText('Cadastro recebido')
 
-  await page.goto('http://terra.localhost:8080/recuperar-senha')
+  await page.goto(`http://terra.localhost:${EDGE}/recuperar-senha`)
   await page.getByLabel('E-mail').fill(email)
   await page.getByRole('button', { name: 'Enviar instruções' }).click()
   await expect(page.getByRole('status')).toContainText('Se houver uma conta')
@@ -116,8 +116,8 @@ test('a store owner manages the team and a viewer stays restricted', async ({ pa
   await viewerPage.getByRole('button', { name: 'Entrar' }).click()
   await expect(viewerPage.getByRole('link', { name: 'Segurança' })).toBeVisible()
   await expect(viewerPage.getByRole('link', { name: 'Equipe' })).toHaveCount(0)
-  await viewerPage.goto('http://admin.localhost:8080/equipe')
-  await expect(viewerPage).toHaveURL('http://admin.localhost:8080/')
+  await viewerPage.goto(`http://admin.localhost:${EDGE}/equipe`)
+  await expect(viewerPage).toHaveURL(`http://admin.localhost:${EDGE}/`)
 
   await page.getByRole('link', { name: 'Auditoria' }).click()
   await expect(page.getByText('Pessoa convidada').first()).toBeVisible()

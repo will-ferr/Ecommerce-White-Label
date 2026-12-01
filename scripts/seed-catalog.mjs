@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { request } from 'node:http'
 
-const EDGE_PORT = 8080
+const EDGE_PORT = Number(process.env.EDGE_PORT ?? 8080)
 
 function call(host, method, path, body, token) {
   return new Promise((resolve, reject) => {
@@ -149,7 +149,7 @@ async function seed(slug, catalog) {
   ]) {
     await call(admin, 'POST', '/staff/content/pages', { ...page, seoDescription: '', slug: '' }, accessToken)
   }
-  console.log(`Catálogo de ${slug} criado. Painel: http://admin.localhost:8080 (loja ${slug}, ${email}, senha ${password})`)
+  console.log(`Catálogo de ${slug} criado. Painel: http://admin.localhost:${EDGE_PORT} (loja ${slug}, ${email}, senha ${password})`)
 }
 
 for (const [slug, catalog] of Object.entries(catalogs)) {
