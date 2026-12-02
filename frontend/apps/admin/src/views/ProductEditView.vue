@@ -2,9 +2,10 @@
 import { ApiError, type AdminProduct, type AdminVariant, type Category, type Image } from '@whitelabel/api-client'
 import { errorMessage } from '@whitelabel/auth'
 import { useAuth } from '@whitelabel/panel-shell'
-import { centsToInput, parseMoney, UiAlert, UiButton, UiInput, UiSkeleton } from '@whitelabel/ui'
+import { safeAssetUrl } from '@whitelabel/theme'
+import { centsToInput, parseMoney, UiAlert, UiButton, UiIcon, UiInput, UiSkeleton } from '@whitelabel/ui'
 import { computed, onMounted, reactive, ref, useId, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 
 import { PRODUCT_STATUS_LABELS, useCommerce } from '../commerce'
 
@@ -183,7 +184,7 @@ async function adjust(row: VariantRow) {
 
     <form v-else class="space-y-6" @submit.prevent="save">
       <fieldset class="grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 sm:p-6" :disabled="!canEdit">
-        <legend class="px-1 font-display text-2xl text-ink">Informações</legend>
+        <legend class="float-left mb-1 w-full font-display text-2xl text-ink sm:col-span-2">Informações</legend>
         <UiInput v-model="form.name" label="Nome" />
         <UiInput v-model="form.slug" label="Endereço (opcional)" :required="false" hint="Gerado a partir do nome quando vazio." />
         <UiInput v-model="form.brand" label="Marca" :required="false" />
@@ -212,25 +213,29 @@ async function adjust(row: VariantRow) {
         <UiInput v-model="form.seoDescription" label="Descrição para buscadores" :required="false" hint="Até 160 caracteres." />
       </fieldset>
 
-      <fieldset class="space-y-4 rounded-card border border-line bg-surface p-5 sm:p-6" :disabled="!canEdit">
-        <legend class="px-1 font-display text-2xl text-ink">Imagens</legend>
+      <fieldset class="grid gap-4 rounded-card border border-line bg-surface p-5 sm:p-6" :disabled="!canEdit">
+        <legend class="float-left mb-1 w-full font-display text-2xl text-ink">Imagens</legend>
         <p class="text-sm text-muted">Informe endereços HTTPS de imagens já publicadas.</p>
-        <div v-for="(image, index) in images" :key="index" class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <div v-for="(image, index) in images" :key="index" class="grid gap-3 sm:grid-cols-[4rem_1fr_1fr_auto] sm:items-end">
+          <div class="flex size-16 items-center justify-center overflow-hidden rounded-control border border-line bg-ink-soft text-muted">
+            <img v-if="safeAssetUrl(image.url)" :src="safeAssetUrl(image.url)" alt="" class="size-full object-cover" />
+            <UiIcon v-else name="box" />
+          </div>
           <UiInput v-model="image.url" :label="`Endereço da imagem ${index + 1}`" type="url" />
           <UiInput v-model="image.alt" label="Descrição da imagem" :required="false" />
-          <UiButton @click="images.splice(index, 1)">Remover</UiButton>
+          <UiButton variant="ghost" @click="images.splice(index, 1)">Remover<span class="sr-only"> imagem {{ index + 1 }}</span></UiButton>
         </div>
-        <UiButton v-if="images.length < 10" @click="images.push({ url: '', alt: '' })">Adicionar imagem</UiButton>
+        <UiButton v-if="images.length < 10" variant="secondary" class="w-fit" @click="images.push({ url: '', alt: '' })"><UiIcon name="plus" :size="16" />Adicionar imagem</UiButton>
       </fieldset>
 
-      <fieldset class="space-y-4 rounded-card border border-line bg-surface p-5 sm:p-6" :disabled="!canEdit">
-        <legend class="px-1 font-display text-2xl text-ink">Variações</legend>
+      <fieldset class="grid gap-4 rounded-card border border-line bg-surface p-5 sm:p-6" :disabled="!canEdit">
+        <legend class="float-left mb-1 w-full font-display text-2xl text-ink">Variações</legend>
         <div class="flex flex-wrap items-end gap-3">
           <div v-for="(_, index) in optionNames" :key="index" class="flex items-end gap-2">
             <UiInput v-model="optionNames[index]" :label="`Opção ${index + 1}`" :required="false" hint="Ex.: Cor, Tamanho" />
-            <UiButton v-if="optionNames.length > 1" @click="removeOption(index)">Remover</UiButton>
+            <UiButton v-if="optionNames.length > 1" variant="ghost" @click="removeOption(index)">Remover<span class="sr-only"> opção {{ index + 1 }}</span></UiButton>
           </div>
-          <UiButton v-if="optionNames.length < 3" @click="addOption">Adicionar opção</UiButton>
+          <UiButton v-if="optionNames.length < 3" variant="secondary" @click="addOption"><UiIcon name="plus" :size="16" />Adicionar opção</UiButton>
         </div>
 
         <div v-for="(row, index) in variants" :key="row.id ?? index" class="space-y-3 rounded-control border border-line p-4">
@@ -245,12 +250,15 @@ async function adjust(row: VariantRow) {
             <UiInput v-model="row.weight" label="Peso (g)" inputmode="numeric" :required="false" />
             <UiInput v-model="row.gtin" label="GTIN/EAN" inputmode="numeric" :required="false" />
           </div>
-          <UiButton v-if="variants.length > 1" @click="variants.splice(index, 1)">Remover variação</UiButton>
+          <UiButton v-if="variants.length > 1" variant="ghost" @click="variants.splice(index, 1)">Remover variação</UiButton>
         </div>
-        <UiButton @click="variants.push(blankVariant())">Adicionar variação</UiButton>
+        <UiButton variant="secondary" class="w-fit" @click="variants.push(blankVariant())"><UiIcon name="plus" :size="16" />Adicionar variação</UiButton>
       </fieldset>
 
-      <UiButton v-if="canEdit" type="submit" :disabled="busy">{{ busy ? 'Salvando…' : 'Salvar produto' }}</UiButton>
+      <div v-if="canEdit" class="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-3 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
+        <RouterLink to="/produtos" class="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-muted hover:text-ink">Voltar à lista</RouterLink>
+        <UiButton type="submit" size="lg" :disabled="busy">{{ busy ? 'Salvando…' : 'Salvar produto' }}</UiButton>
+      </div>
     </form>
 
     <section v-if="id && loaded" class="space-y-4 rounded-card border border-line bg-surface p-5 sm:p-6" aria-labelledby="stock-title">
@@ -265,7 +273,7 @@ async function adjust(row: VariantRow) {
         <form v-if="canAdjust" class="flex flex-wrap items-end gap-2" @submit.prevent="adjust(row)">
           <UiInput v-model="row.delta" :label="`Ajuste de ${row.sku}`" inputmode="numeric" hint="Use valores negativos para saídas." />
           <UiInput v-model="row.reason" label="Motivo" :required="false" />
-          <UiButton type="submit">Aplicar</UiButton>
+          <UiButton type="submit" variant="secondary">Aplicar</UiButton>
         </form>
       </div>
     </section>

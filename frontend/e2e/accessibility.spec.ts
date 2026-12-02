@@ -11,6 +11,7 @@ const pages = [
   ['Aurora busca', `http://aurora.localhost:${EDGE}/busca?q=batom`],
   ['Aurora carrinho', `http://aurora.localhost:${EDGE}/carrinho`],
   ['Aurora entrar', `http://aurora.localhost:${EDGE}/entrar`],
+  ['Aurora página inexistente', `http://aurora.localhost:${EDGE}/nao-existe`],
   ['Terra início', `http://terra.localhost:${EDGE}/`],
   ['Terra produto', `http://terra.localhost:${EDGE}/p/cafe-especial-torra-media`],
 ] as const

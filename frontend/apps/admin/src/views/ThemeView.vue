@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ApiError, type StoreTheme, type ThemeTokens } from '@whitelabel/api-client'
 import { errorMessage } from '@whitelabel/auth'
-import { UiAlert, UiBadge, UiButton, UiInput, UiSkeleton } from '@whitelabel/ui'
+import { FONT_STACKS } from '@whitelabel/theme'
+import { UiAlert, UiBadge, UiButton, UiIcon, UiInput, UiSkeleton } from '@whitelabel/ui'
 import { computed, onMounted, ref, useId } from 'vue'
 
 import { formatDate, useManagement } from '../commerce'
@@ -52,6 +53,7 @@ const preview = computed(() => {
   return {
     '--p-canvas': c.canvas, '--p-surface': c.surface, '--p-ink': c.ink, '--p-muted': c.muted, '--p-line': c.line,
     '--p-primary': c.primary, '--p-on-primary': c.onPrimary, '--p-radius': RADIUS_PX[tokens.value.shape.radius] ?? '12px',
+    '--p-font': FONT_STACKS[tokens.value.typography.body] ?? 'inherit', '--p-display': FONT_STACKS[tokens.value.typography.display] ?? 'inherit',
   }
 })
 
@@ -164,14 +166,31 @@ async function rollback(version: number) {
         <UiButton type="submit" :disabled="busy">{{ busy ? 'Publicando…' : 'Publicar aparência' }}</UiButton>
       </form>
 
-      <div class="space-y-6">
+      <div class="space-y-6 lg:sticky lg:top-6 lg:self-start">
         <section aria-labelledby="preview-title" class="space-y-2">
           <h2 id="preview-title" class="text-lg font-semibold text-ink">Prévia</h2>
-          <div class="theme-preview space-y-3 border p-4" :style="preview">
-            <div class="theme-card space-y-2 border p-4">
-              <p class="theme-title">Produto em destaque</p>
-              <p class="theme-muted text-sm">Texto secundário de exemplo</p>
-              <span class="theme-button inline-block px-4 py-2 text-sm font-semibold">Adicionar ao carrinho</span>
+          <p class="text-sm text-muted">Atualiza enquanto você edita. Nada muda na loja até publicar.</p>
+          <!-- A miniature of the storefront with sample content, painted with the tokens being edited. -->
+          <div v-if="tokens" class="theme-preview overflow-hidden border" :style="preview" aria-hidden="true">
+            <div class="theme-header flex items-center gap-2 border-b px-3 py-2" :class="tokens.layout.header === 'centered' ? 'justify-center' : 'justify-between'">
+              <span class="theme-display text-base">Sua loja</span>
+              <span class="theme-ink flex items-center gap-1 text-xs" :class="tokens.layout.header === 'centered' ? 'absolute right-3' : ''"><UiIcon name="bag" :size="14" /> 2</span>
+            </div>
+            <div class="space-y-3 p-3">
+              <div class="theme-hero space-y-2 px-4 py-5" :class="tokens.layout.header === 'centered' ? 'text-center' : ''">
+                <p class="theme-display text-xl leading-tight">Nova coleção</p>
+                <p class="theme-muted text-xs">Texto secundário da vitrine</p>
+                <span class="theme-button inline-block px-3 py-1.5 text-xs font-semibold">Ver produtos</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div v-for="item in ['Produto A', 'Produto B']" :key="item" class="space-y-1.5">
+                  <div class="theme-tile flex aspect-square items-center justify-center">
+                    <span class="theme-display text-2xl">{{ item.slice(-1) }}</span>
+                  </div>
+                  <p class="theme-ink text-xs font-semibold">{{ item }}</p>
+                  <p class="theme-muted text-xs">R$ 49,90</p>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -192,9 +211,36 @@ async function rollback(version: number) {
 
 <style scoped>
 .theme-preview {
+  position: relative;
   background: var(--p-canvas);
   border-color: var(--p-line);
   border-radius: var(--p-radius);
+  color: var(--p-ink);
+  font-family: var(--p-font);
+}
+.theme-header {
+  position: relative;
+  background: var(--p-surface);
+  border-color: var(--p-line);
+}
+.theme-display {
+  color: var(--p-ink);
+  font-family: var(--p-display);
+}
+.theme-ink {
+  color: var(--p-ink);
+}
+.theme-hero {
+  background: color-mix(in srgb, var(--p-primary) 9%, var(--p-surface));
+  border-radius: var(--p-radius);
+}
+.theme-tile {
+  background: color-mix(in srgb, var(--p-primary) 9%, var(--p-surface));
+  border-radius: var(--p-radius);
+  color: var(--p-primary);
+}
+.theme-tile .theme-display {
+  color: var(--p-primary);
 }
 .theme-card {
   background: var(--p-surface);

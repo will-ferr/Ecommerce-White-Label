@@ -14,7 +14,7 @@ const COLOR_VARIABLES: Record<keyof ThemeTokens['colors'], string> = {
 }
 
 // System font stacks: stores load no external font and expose no visitor data.
-const FONT_STACKS: Record<string, string> = {
+export const FONT_STACKS: Record<string, string> = {
   system: "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
   humanist: "Seravek,'Gill Sans Nova',Ubuntu,Calibri,'DejaVu Sans',sans-serif",
   geometric: "Avenir,Montserrat,Corbel,'URW Gothic',source-sans-pro,sans-serif",

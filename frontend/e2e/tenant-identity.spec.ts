@@ -51,3 +51,14 @@ test('an address without a store shows a clear page', async ({ page }) => {
   expect(response?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Loja não encontrada')
 })
+
+test('a missing page keeps the store identity and a way back', async ({ page }) => {
+  const response = await page.goto(`http://aurora.localhost:${EDGE}/endereco-que-nao-existe`)
+
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página não encontrada')
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Aurora Cosméticos' })).toBeVisible()
+  expect(await computed(page, 'html', 'background-color')).toBe('rgb(251, 245, 247)')
+  await page.getByRole('button', { name: 'Voltar ao início' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aurora Cosméticos')
+})
