@@ -4,7 +4,7 @@ import { errorMessage } from '@whitelabel/auth'
 import { useAuth } from '@whitelabel/panel-shell'
 import { ORDER_STATUS_LABELS, orderStatusLabel, orderStatusTone, UiAlert, UiBadge, UiButton, UiSkeleton } from '@whitelabel/ui'
 import { onMounted, ref, useId } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 
 import { formatDate, money, useCommerce } from '../commerce'
 
@@ -12,7 +12,9 @@ const api = useCommerce()
 const auth = useAuth()
 const orders = ref<Order[]>()
 const cursor = ref<string>()
-const status = ref('')
+// A link such as /pedidos?status=paid opens the list already filtered.
+const initialStatus = useRoute().query.status
+const status = ref(typeof initialStatus === 'string' && initialStatus in ORDER_STATUS_LABELS ? initialStatus : '')
 const search = ref('')
 const failure = ref<string>()
 const statusId = useId()

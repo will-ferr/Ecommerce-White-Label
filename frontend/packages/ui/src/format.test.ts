@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { centsToInput, discountPercent, formatMoney, ORDER_STEPS, orderStatusLabel, orderStep, parseMoney, paymentStatusLabel } from './format'
+import { centsToInput, discountPercent, formatMoney, ORDER_STEPS, orderStatusLabel, orderStep, parseMoney, paymentStatusLabel, sparklinePoints } from './format'
 
 describe('money', () => {
   it('formats cents as Brazilian currency', () => {
@@ -66,5 +66,20 @@ describe('orderStep', () => {
     expect(orderStep('canceled')).toBe(-1)
     expect(orderStep('delivery_failed')).toBe(-1)
     expect(orderStep('unknown')).toBe(-1)
+  })
+})
+
+describe('sparklinePoints', () => {
+  it('spreads values across the box with the peak on top', () => {
+    expect(sparklinePoints([0, 50, 100], 100, 20)).toBe('0,20 50,10 100,0')
+  })
+
+  it('keeps a flat line on the bottom when nothing sold', () => {
+    expect(sparklinePoints([0, 0], 10, 8)).toBe('0,8 10,8')
+  })
+
+  it('handles one point and no points', () => {
+    expect(sparklinePoints([5], 10, 8)).toBe('5,0')
+    expect(sparklinePoints([], 10, 8)).toBe('')
   })
 })

@@ -1,23 +1,25 @@
 import { createPanelApp } from '@whitelabel/panel-shell'
 
 import './main.css'
+import DashboardSummary from './views/DashboardSummary.vue'
 
 createPanelApp({
   portal: 'staff',
   title: 'Admin da loja',
   heading: 'Painel da loja',
   description: 'Gerencie produtos, estoque, pedidos, promoções, conteúdo e a equipe da sua loja.',
+  home: DashboardSummary,
   navigation: [
-    { to: '/relatorios', label: 'Relatórios', permission: 'reports:read' },
-    { to: '/pedidos', label: 'Pedidos', permission: 'orders:read' },
-    { to: '/produtos', label: 'Produtos', permission: 'catalog:read' },
-    { to: '/categorias', label: 'Categorias', permission: 'catalog:read' },
-    { to: '/clientes', label: 'Clientes', permission: 'customers:read' },
-    { to: '/cupons', label: 'Cupons', permission: 'promotions:manage' },
-    { to: '/frete', label: 'Frete', permission: 'orders:read' },
-    { to: '/paginas', label: 'Páginas', permission: 'content:manage' },
-    { to: '/aparencia', label: 'Aparência', permission: 'store:manage' },
-    { to: '/loja', label: 'Loja', permission: 'store:manage' },
+    { to: '/relatorios', label: 'Relatórios', permission: 'reports:read', icon: 'chart', group: 'Vendas' },
+    { to: '/pedidos', label: 'Pedidos', permission: 'orders:read', icon: 'package', group: 'Vendas' },
+    { to: '/clientes', label: 'Clientes', permission: 'customers:read', icon: 'users', group: 'Vendas' },
+    { to: '/cupons', label: 'Cupons', permission: 'promotions:manage', icon: 'ticket', group: 'Vendas' },
+    { to: '/frete', label: 'Frete', permission: 'orders:read', icon: 'truck', group: 'Vendas' },
+    { to: '/produtos', label: 'Produtos', permission: 'catalog:read', icon: 'box', group: 'Catálogo' },
+    { to: '/categorias', label: 'Categorias', permission: 'catalog:read', icon: 'folder', group: 'Catálogo' },
+    { to: '/paginas', label: 'Páginas', permission: 'content:manage', icon: 'file', group: 'Loja' },
+    { to: '/aparencia', label: 'Aparência', permission: 'store:manage', icon: 'palette', group: 'Loja' },
+    { to: '/loja', label: 'Loja', permission: 'store:manage', icon: 'settings', group: 'Loja' },
   ],
   routes: [
     { path: '/relatorios', component: () => import('./views/ReportsView.vue'), meta: { permission: 'reports:read' } },

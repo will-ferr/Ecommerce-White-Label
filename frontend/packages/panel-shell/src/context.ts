@@ -1,4 +1,5 @@
 import type { AuthStore } from '@whitelabel/auth'
+import type { IconName } from '@whitelabel/ui'
 import { inject, type InjectionKey } from 'vue'
 
 export type PanelPortal = 'staff' | 'platform'
@@ -7,6 +8,9 @@ export interface NavItem {
   to: string
   label: string
   permission?: string
+  icon?: IconName
+  /** Heading of the menu section that holds the link. */
+  group?: string
 }
 
 export interface PanelContext {

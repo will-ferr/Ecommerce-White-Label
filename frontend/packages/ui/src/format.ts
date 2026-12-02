@@ -77,3 +77,20 @@ export function orderStep(status: string): number {
   if (status === 'completed') return ORDER_STEPS.indexOf('delivered')
   return ORDER_STEPS.indexOf(status as (typeof ORDER_STEPS)[number])
 }
+
+/**
+ * SVG polyline points for a small trend line. Values are spread across the
+ * width; the highest one touches the top, and zero sits on the bottom edge.
+ */
+export function sparklinePoints(values: number[], width: number, height: number): string {
+  if (values.length === 0) return ''
+  const peak = Math.max(...values, 0)
+  const step = values.length > 1 ? width / (values.length - 1) : 0
+  return values
+    .map((value, index) => {
+      const x = values.length > 1 ? index * step : width / 2
+      const y = peak > 0 ? height - (Math.max(0, value) / peak) * height : height
+      return `${Number(x.toFixed(2))},${Number(y.toFixed(2))}`
+    })
+    .join(' ')
+}

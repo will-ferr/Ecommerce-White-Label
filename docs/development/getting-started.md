@@ -83,6 +83,14 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+O arquivo `e2e/accessibility.spec.ts` passa o axe (WCAG 2.2 AA) nas páginas públicas das duas lojas e no painel. Ele também confirma que não há rolagem lateral em 375px e 1280px. Uma tela nova entra nessa lista.
+
+Os limites de tentativas (cadastro, login, recuperação de senha) valem também no ambiente local. Rodar a suíte várias vezes seguidas pode esgotar o limite de cadastros por hora e gerar falhas com `429`. Para zerar os contadores locais:
+
+```bash
+docker compose exec redis sh -c 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli --scan --pattern "rl:*" | xargs -r redis-cli -a "$REDIS_PASSWORD" --no-auth-warning del'
+```
+
 ## Gerenciar lojas
 
 No dia a dia, lojas são criadas e acompanhadas pelo console da plataforma. Lá ficam:

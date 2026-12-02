@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-import { EDGE } from './support'
+import { EDGE, PASSWORD, tenantctl, unique } from './support'
 
 // Public pages of both demo stores: each theme must stay accessible.
 const pages = [
@@ -50,4 +50,33 @@ test('a product with a former price shows the real discount', async ({ page }) =
   // R$ 189,90 instead of R$ 209,90 saves 9.5%, shown rounded down.
   await expect(page.getByText('−9%')).toBeVisible()
   await expect(page.getByText('Você economiza R$ 20,00')).toBeVisible()
+})
+
+test('the store panel home and its menus are accessible on desktop and phone', async ({ page }) => {
+  const owner = unique('painel')
+  await page.goto(tenantctl('staff', 'invite', '--slug', 'aurora', '--email', owner, '--name', 'Dona', '--role', 'owner'))
+  await page.getByLabel('Seu nome').fill('Dona do Painel')
+  await page.getByLabel('Nova senha', { exact: true }).fill(PASSWORD)
+  await page.getByLabel('Confirme a nova senha').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Salvar senha' }).click()
+  expect(await audit(page)).toEqual([])
+  await page.getByLabel('Identificador da loja').fill('aurora')
+  await page.getByLabel('E-mail').fill(owner)
+  await page.getByLabel('Senha').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Entrar' }).click()
+
+  // The home summarizes the last 30 days with the same numbers as the report.
+  await expect(page.getByRole('heading', { name: 'Últimos 30 dias' })).toBeVisible()
+  await expect(page.getByTestId('kpi-Receita')).toHaveText(/R\$/)
+  await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Pedidos' })).toBeVisible()
+  expect(await audit(page)).toEqual([])
+
+  await page.setViewportSize({ width: 375, height: 800 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  expect(await audit(page)).toEqual([])
+  await menu.getByRole('link', { name: 'Produtos' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Produtos')
+  await expect(menu).toBeHidden()
 })
