@@ -26,6 +26,7 @@ const message = computed(() => {
 const tenant = useTenantStore()
 
 useTenantTheme()
+const backHome = () => clearError({ redirect: '/' })
 useSeoMeta({ title: () => message.value.title, robots: 'noindex,nofollow' })
 </script>
 
@@ -37,7 +38,7 @@ useSeoMeta({ title: () => message.value.title, robots: 'noindex,nofollow' })
       v-if="tenant.config"
       class="w-fit cursor-pointer font-semibold text-primary underline underline-offset-4"
       type="button"
-      @click="clearError({ redirect: '/' })"
+      @click="backHome"
     >
       Voltar ao início
     </button>

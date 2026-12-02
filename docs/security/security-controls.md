@@ -84,6 +84,12 @@ Na última execução, não houve achados de risco alto. Os achados de risco mé
 | Banco | Acesso privado, papéis mínimos, sem superusuário na aplicação |
 | Testes dinâmicos | OWASP ZAP no pipeline de staging e pentest antes do lançamento |
 
+**Substituições de dependências.** Quando a correção de uma vulnerabilidade existe só numa versão que a dependência intermediária ainda não aceita, o `frontend/package.json` força a versão corrigida em `overrides`. Cada substituição é registrada aqui e removida quando a dependência intermediária passar a aceitar a correção.
+
+| Pacote | Versão forçada | Motivo | Quem pedia a versão antiga |
+| --- | --- | --- | --- |
+| `tar` | `^8.0.5` | Fuga do diretório de extração por links simbólicos (GHSA-3wwj-8j6r-q339 e outras), corrigida só na 8.x | `@mapbox/node-pre-gyp` (`^7.4.0`), usado pelo build do Nuxt apenas para localizar binários; nenhum arquivo de usuário é extraído |
+
 ## 6. Operação
 
 - Auditoria somente inclusão para operações administrativas, com ator, tenant, ação, alvo, IP e `trace_id`.

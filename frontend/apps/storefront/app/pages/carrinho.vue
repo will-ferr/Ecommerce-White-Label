@@ -5,6 +5,7 @@ import { UiAlert, UiButton, UiIcon, UiSkeleton } from '@whitelabel/ui'
 const cart = useCartStore()
 const money = useMoney()
 const failure = ref<string>()
+const checkout = () => navigateTo('/checkout')
 
 useSeoMeta({ title: 'Carrinho', robots: 'noindex,nofollow' })
 
@@ -93,7 +94,7 @@ async function change(action: () => Promise<void>) {
             <div class="flex justify-between text-sm text-muted"><dt>Frete</dt><dd>Calculado na próxima etapa</dd></div>
           </dl>
           <UiAlert v-if="cart.cart.hasUnavailable" title="Remova os itens indisponíveis para continuar." />
-          <UiButton v-else size="lg" class="w-full" @click="navigateTo('/checkout')">Finalizar compra</UiButton>
+          <UiButton v-else size="lg" class="w-full" @click="checkout">Finalizar compra</UiButton>
           <NuxtLink to="/" class="flex min-h-11 items-center justify-center text-sm font-semibold text-primary underline underline-offset-4">Continuar comprando</NuxtLink>
         </aside>
       </div>
