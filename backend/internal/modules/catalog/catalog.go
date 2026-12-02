@@ -29,6 +29,8 @@ type SaleVariant struct {
 	ProductID   uuid.UUID
 	ProductName string
 	ProductSlug string
+	// ImageURL is the first photo of the product, or empty.
+	ImageURL    string
 	Label       string
 	SKU         string
 	Price       int64
@@ -46,7 +48,8 @@ func VariantsForSale(ctx context.Context, tx pgx.Tx, tenantID uuid.UUID, ids []u
 	for _, row := range rows {
 		variants[row.ID] = SaleVariant{
 			VariantID: row.ID, ProductID: row.ProductID, ProductName: row.ProductName, ProductSlug: row.ProductSlug,
-			Label: domain.VariantLabel(decodeOptions(row.Options)), SKU: row.Sku, Price: row.PriceAmount, WeightGrams: row.WeightGrams,
+			ImageURL: row.ImageUrl,
+			Label:    domain.VariantLabel(decodeOptions(row.Options)), SKU: row.Sku, Price: row.PriceAmount, WeightGrams: row.WeightGrams,
 		}
 	}
 	return variants, nil

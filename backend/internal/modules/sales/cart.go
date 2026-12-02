@@ -33,6 +33,7 @@ type CartLine struct {
 	VariantID   uuid.UUID `json:"variantId"`
 	ProductName string    `json:"productName"`
 	ProductSlug string    `json:"productSlug"`
+	ImageURL    string    `json:"imageUrl"`
 	Label       string    `json:"label"`
 	SKU         string    `json:"sku"`
 	Quantity    int32     `json:"quantity"`
@@ -126,6 +127,7 @@ func (s *Service) buildView(ctx context.Context, tx pgx.Tx, q *sqlcgen.Queries, 
 		line := CartLine{VariantID: item.VariantID, Quantity: item.Quantity}
 		if sellable {
 			line.ProductName, line.ProductSlug, line.Label, line.SKU = variant.ProductName, variant.ProductSlug, variant.Label, variant.SKU
+			line.ImageURL = variant.ImageURL
 			line.UnitPrice, line.Total = variant.Price, variant.Price*int64(item.Quantity)
 			line.weightGrams = variant.WeightGrams * item.Quantity
 			line.Available = stock[item.VariantID].Available >= item.Quantity

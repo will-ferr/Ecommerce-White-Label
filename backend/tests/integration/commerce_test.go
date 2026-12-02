@@ -581,3 +581,31 @@ func TestCustomerAccountAndCart(t *testing.T) {
 		anonymous.expect(http.StatusUnauthorized, "AUTHENTICATION_REQUIRED", anonymous.call(http.MethodGet, "/account/orders", nil))
 	})
 }
+
+func TestCartLinesShowTheFirstProductPhoto(t *testing.T) {
+	sh := newShop(t, 10)
+	created := sh.owner.call(http.MethodPost, "/catalog/products", map[string]any{
+		"name": "Caneca", "status": "active",
+		"images": []map[string]string{
+			{"url": "https://cdn.exemplo.com/caneca-frente.jpg", "alt": "Frente"},
+			{"url": "https://cdn.exemplo.com/caneca-lado.jpg", "alt": "Lado"},
+		},
+		"variants": []map[string]any{{"sku": "CANECA", "price": 3990, "options": map[string]string{}}},
+	})
+	sh.owner.expect(http.StatusCreated, "", created)
+	variant, _ := items(sh.owner.call(http.MethodGet, "/catalog/products/"+created.str("id"), nil), "variants")[0]["id"].(string)
+	sh.owner.expect(http.StatusOK, "", sh.owner.call(http.MethodPost, "/inventory/adjustments", map[string]any{"variantId": variant, "delta": 5, "reason": "Estoque inicial"}))
+
+	buyer := sh.buyer("alfa")
+	buyer.expect(http.StatusOK, "", buyer.call(http.MethodPost, "/cart/items", map[string]any{"variantId": variant, "quantity": 1}))
+	cart := buyer.call(http.MethodPost, "/cart/items", map[string]any{"variantId": sh.variants[0], "quantity": 1})
+	buyer.expect(http.StatusOK, "", cart)
+
+	photos := map[string]any{}
+	for _, line := range items(cart, "lines") {
+		photos[line["sku"].(string)] = line["imageUrl"]
+	}
+	if photos["CANECA"] != "https://cdn.exemplo.com/caneca-frente.jpg" || photos["CAFE-250"] != "" {
+		t.Errorf("photos = %v", photos)
+	}
+}

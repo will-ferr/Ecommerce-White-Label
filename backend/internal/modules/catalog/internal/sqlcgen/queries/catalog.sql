@@ -107,7 +107,10 @@ INSERT INTO catalog.price_history (tenant_id, id, variant_id, price_amount, comp
 VALUES ($1, $2, $3, $4, $5, $6, $7);
 
 -- name: VariantsForSale :many
-SELECT v.id, v.product_id, v.sku, v.options, v.price_amount, v.weight_grams, p.name AS product_name, p.slug AS product_slug
+SELECT v.id, v.product_id, v.sku, v.options, v.price_amount, v.weight_grams, p.name AS product_name, p.slug AS product_slug,
+       COALESCE((SELECT i.url FROM catalog.product_images i
+                 WHERE i.tenant_id = p.tenant_id AND i.product_id = p.id
+                 ORDER BY i.position LIMIT 1), '')::text AS image_url
 FROM catalog.variants v
 JOIN catalog.products p ON p.tenant_id = v.tenant_id AND p.id = v.product_id
 WHERE v.tenant_id = $1 AND v.id = ANY(sqlc.arg('variant_ids')::uuid[])

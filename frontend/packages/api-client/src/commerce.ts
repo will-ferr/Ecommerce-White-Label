@@ -57,6 +57,8 @@ export interface CartLine {
   variantId: string
   productName: string
   productSlug: string
+  /** First photo of the product, or empty. */
+  imageUrl: string
   label: string
   sku: string
   quantity: number
