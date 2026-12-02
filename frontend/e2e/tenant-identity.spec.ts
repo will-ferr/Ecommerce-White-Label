@@ -38,7 +38,7 @@ for (const store of stores) {
     await expect(page.getByText(store.other)).toHaveCount(0)
 
     expect(await computed(page, 'html', 'background-color')).toBe(store.canvas)
-    expect(await computed(page, 'main [role="img"]', 'background-color')).toBe(store.primary)
+    expect(await page.getByRole('link', { name: 'Ver produtos' }).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(store.primary)
     expect(await computed(page, 'main [role="img"]', 'border-top-left-radius')).toBe(store.radius)
     expect(await computed(page, 'h1', 'font-family')).toContain(store.font)
     expect(await computed(page, 'header > div', 'justify-content')).toBe(store.headerAlignment)

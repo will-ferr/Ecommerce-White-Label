@@ -56,3 +56,24 @@ export const STATES = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR',
   'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
 ]
+
+/**
+ * Percentage saved against the former price, rounded down so the store never
+ * promises more than the real discount. Returns 0 when there is no discount.
+ */
+export function discountPercent(price: number, compareAtPrice: number | null | undefined): number {
+  if (!compareAtPrice || compareAtPrice <= price || price < 0) return 0
+  return Math.floor(((compareAtPrice - price) / compareAtPrice) * 100)
+}
+
+/** The steps a buyer follows on the order page, in order. */
+export const ORDER_STEPS = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered'] as const
+
+/**
+ * Position of an order in ORDER_STEPS. A completed order counts as delivered;
+ * canceled orders and failed deliveries have no position and return -1.
+ */
+export function orderStep(status: string): number {
+  if (status === 'completed') return ORDER_STEPS.indexOf('delivered')
+  return ORDER_STEPS.indexOf(status as (typeof ORDER_STEPS)[number])
+}

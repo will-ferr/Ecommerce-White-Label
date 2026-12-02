@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { centsToInput, formatMoney, orderStatusLabel, parseMoney, paymentStatusLabel } from './format'
+import { centsToInput, discountPercent, formatMoney, ORDER_STEPS, orderStatusLabel, orderStep, parseMoney, paymentStatusLabel } from './format'
 
 describe('money', () => {
   it('formats cents as Brazilian currency', () => {
@@ -39,5 +39,32 @@ describe('paymentStatusLabel', () => {
   it('translates payment statuses', () => {
     expect(paymentStatusLabel('captured')).toBe('aprovado')
     expect(paymentStatusLabel('refunded')).toBe('estornado')
+  })
+})
+
+describe('discountPercent', () => {
+  it.each([
+    [18990, 20990, 9],
+    [4990, 9990, 50],
+    [6990, 6990, 0],
+    [7990, 6990, 0],
+    [4990, null, 0],
+    [4990, undefined, 0],
+    [0, 1000, 100],
+  ])('price %d against %s saves %d%%', (price, compareAt, expected) => {
+    expect(discountPercent(price, compareAt)).toBe(expected)
+  })
+})
+
+describe('orderStep', () => {
+  it('follows the order flow', () => {
+    expect(ORDER_STEPS.map(orderStep)).toEqual([0, 1, 2, 3, 4])
+    expect(orderStep('completed')).toBe(4)
+  })
+
+  it('has no step for interrupted orders', () => {
+    expect(orderStep('canceled')).toBe(-1)
+    expect(orderStep('delivery_failed')).toBe(-1)
+    expect(orderStep('unknown')).toBe(-1)
   })
 })

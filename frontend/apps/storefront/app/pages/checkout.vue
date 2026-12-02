@@ -149,8 +149,11 @@ async function submit() {
 
 <template>
   <StoreLayout>
-    <div class="space-y-6">
-      <h1 class="font-display text-4xl text-ink">Finalizar compra</h1>
+    <div class="space-y-8">
+      <div class="space-y-4">
+        <StoreBreadcrumb :trail="[{ label: 'Carrinho', to: '/carrinho' }, { label: 'Finalizar compra' }]" />
+        <h1 class="font-display text-4xl text-ink">Finalizar compra</h1>
+      </div>
       <UiAlert v-if="failure" :title="failure" />
       <UiSkeleton v-if="!summary" class="h-64 w-full" />
 
@@ -158,16 +161,16 @@ async function submit() {
         <p class="text-ink">Seu carrinho está vazio. <NuxtLink to="/" class="font-semibold text-primary underline underline-offset-4">Ver produtos</NuxtLink></p>
       </div>
 
-      <form v-else class="grid gap-6 lg:grid-cols-[1fr_22rem]" novalidate @submit.prevent="submit">
+      <form v-else class="grid items-start gap-6 lg:grid-cols-[1fr_24rem] lg:gap-10" novalidate @submit.prevent="submit">
         <div class="space-y-6">
           <fieldset class="space-y-4 rounded-card border border-line bg-surface p-5 sm:p-6">
-            <legend class="px-1 font-display text-2xl text-ink">Seus dados</legend>
+            <legend class="flex items-center gap-3 px-1 font-display text-2xl text-ink"><span class="flex size-8 items-center justify-center rounded-full bg-primary-soft font-sans text-sm font-bold text-primary" aria-hidden="true">1</span>Seus dados</legend>
             <UiInput v-model="name" label="Nome completo" autocomplete="name" :error="fieldErrors.customerName" />
             <UiInput v-model="email" label="E-mail" type="email" inputmode="email" autocomplete="email" :error="fieldErrors.customerEmail" />
           </fieldset>
 
           <fieldset class="space-y-4 rounded-card border border-line bg-surface p-5 sm:p-6">
-            <legend class="px-1 font-display text-2xl text-ink">Endereço de entrega</legend>
+            <legend class="flex items-center gap-3 px-1 font-display text-2xl text-ink"><span class="flex size-8 items-center justify-center rounded-full bg-primary-soft font-sans text-sm font-bold text-primary" aria-hidden="true">2</span>Endereço de entrega</legend>
             <div v-if="savedAddresses.length" class="space-y-1.5">
               <label for="saved-address" class="block text-sm font-semibold text-ink">Endereços salvos</label>
               <select
@@ -202,11 +205,11 @@ async function submit() {
           </fieldset>
 
           <fieldset class="space-y-3 rounded-card border border-line bg-surface p-5 sm:p-6">
-            <legend class="px-1 font-display text-2xl text-ink">Entrega</legend>
+            <legend class="flex items-center gap-3 px-1 font-display text-2xl text-ink"><span class="flex size-8 items-center justify-center rounded-full bg-primary-soft font-sans text-sm font-bold text-primary" aria-hidden="true">3</span>Entrega</legend>
             <p v-if="!summary.shippingOptions.length && !postalDigits" class="text-muted">Informe o CEP para ver as formas de entrega.</p>
             <p v-else-if="!summary.shippingOptions.length" class="text-danger">Não há forma de entrega para este CEP.</p>
             <p v-else-if="!postalDigits" class="text-sm text-muted">Outras opções podem aparecer depois que você informar o CEP.</p>
-            <label v-for="option in summary.shippingOptions" :key="option.id" class="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control border border-line p-3">
+            <label v-for="option in summary.shippingOptions" :key="option.id" class="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control border p-4 transition-colors" :class="shippingId === option.id ? 'border-primary bg-primary-soft' : 'border-line hover:border-primary'">
               <span class="flex items-center gap-3">
                 <input v-model="shippingId" type="radio" name="shipping" :value="option.id" class="size-5 accent-[var(--wl-color-primary)]" />
                 <span>
@@ -225,12 +228,18 @@ async function submit() {
           <UiAlert v-else-if="!summary.paymentLabel" title="Esta loja ainda não está recebendo pagamentos." />
         </div>
 
-        <aside class="h-fit space-y-4 rounded-card border border-line bg-surface p-5" aria-label="Resumo do pedido">
+        <aside class="space-y-4 rounded-card border border-line bg-surface p-5 shadow-card lg:sticky lg:top-36" aria-label="Resumo do pedido">
           <h2 class="font-display text-2xl text-ink">Resumo</h2>
-          <ul class="space-y-2 text-sm">
-            <li v-for="line in summary.cart.lines" :key="line.variantId" class="flex justify-between gap-3">
-              <span class="text-ink">{{ line.quantity }}× {{ line.productName }}<span v-if="line.label" class="text-muted"> ({{ line.label }})</span></span>
-              <span class="shrink-0 text-ink">{{ money(line.total) }}</span>
+          <ul class="space-y-3 text-sm">
+            <li v-for="line in summary.cart.lines" :key="line.variantId" class="flex items-center gap-3">
+              <div class="relative w-14 shrink-0">
+                <ProductImage :image="line.imageUrl ? { url: line.imageUrl, alt: '' } : null" :name="line.productName" decorative />
+                <span class="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-ink px-1.5 text-center text-xs font-bold leading-5 text-surface" aria-hidden="true">{{ line.quantity }}</span>
+              </div>
+              <span class="min-w-0 flex-1 text-ink">
+                <span class="sr-only">{{ line.quantity }}× </span>{{ line.productName }}<span v-if="line.label" class="block text-muted">{{ line.label }}</span>
+              </span>
+              <span class="shrink-0 font-semibold text-ink">{{ money(line.total) }}</span>
             </li>
           </ul>
           <dl class="space-y-2 border-t border-line pt-4 text-ink">
@@ -259,7 +268,7 @@ async function submit() {
             <p v-if="couponMessage" :id="`${couponId}-erro`" class="text-sm text-danger" role="status">{{ couponMessage }}</p>
           </div>
           <p class="text-xs text-muted">Impostos não calculados: a configuração fiscal da loja ainda não foi validada.</p>
-          <UiButton type="submit" class="w-full" :disabled="busy || !summary.shipping || !summary.paymentLabel || summary.cart.hasUnavailable">
+          <UiButton type="submit" size="lg" class="w-full" :disabled="busy || !summary.shipping || !summary.paymentLabel || summary.cart.hasUnavailable">
             {{ busy ? 'Enviando…' : 'Confirmar pedido' }}
           </UiButton>
         </aside>

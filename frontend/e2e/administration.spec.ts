@@ -96,9 +96,9 @@ test('an operator creates a store and its owner runs it without database access'
   // A buyer finds the store with its own identity, reads the page and buys with the coupon.
   await page.goto(`${store}/`)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Loja Ponta a Ponta')
-  expect(await page.locator('main [role="img"]').first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(90, 26, 138)')
+  expect(await page.getByRole('link', { name: 'Ver produtos' }).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(90, 26, 138)')
   await page.getByRole('link', { name: 'Sobre nós' }).click()
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Nossa história')
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText('Nossa história')
   const robots = await (await page.request.get(`http://127.0.0.1:${EDGE}/robots.txt`, { headers: { host: `${slug}.localhost` } })).text()
   expect(robots).toContain('Sitemap:')
 

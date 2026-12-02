@@ -19,14 +19,17 @@ useSeoMeta({ title: () => (query.value ? `Busca: ${query.value}` : 'Busca'), rob
 
 <template>
   <StoreLayout>
-    <div class="space-y-6">
-      <h1 class="font-display text-4xl text-ink">{{ query ? `Resultados para “${query}”` : 'Buscar produtos' }}</h1>
+    <div class="space-y-8">
+      <div class="space-y-4">
+        <StoreBreadcrumb :trail="[{ label: 'Busca' }]" />
+        <h1 class="font-display text-4xl text-ink">{{ query ? `Resultados para “${query}”` : 'Buscar produtos' }}</h1>
+      </div>
       <p v-if="!query" class="text-muted">Digite o que você procura no campo de busca.</p>
       <template v-else-if="data">
         <p class="text-muted" role="status">
           {{ data.length === 0 ? 'Nenhum produto encontrado. Tente outras palavras.' : `${data.length} ${data.length === 1 ? 'produto encontrado' : 'produtos encontrados'}` }}
         </p>
-        <ProductGrid v-if="data.length" :products="data" />
+        <ProductGrid v-if="data.length" :products="data" class="pt-2" />
       </template>
     </div>
   </StoreLayout>

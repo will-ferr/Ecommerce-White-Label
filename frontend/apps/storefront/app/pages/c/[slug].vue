@@ -27,9 +27,10 @@ useSeoMeta({
 <template>
   <StoreLayout>
     <div v-if="data" class="space-y-8">
-      <div class="space-y-3">
-        <h1 class="font-display text-4xl text-ink">{{ data.category?.name }}</h1>
-        <p v-if="data.category?.description" class="max-w-prose text-muted">{{ data.category.description }}</p>
+      <div class="space-y-4">
+        <StoreBreadcrumb :trail="[{ label: data.category?.name ?? '' }]" />
+        <h1 class="font-display text-4xl text-ink sm:text-5xl">{{ data.category?.name }}</h1>
+        <p v-if="data.category?.description" class="max-w-prose text-lg text-muted">{{ data.category.description }}</p>
       </div>
       <CategoryNav :categories="data.categories" :current="slug" />
       <ProductListing :initial="data.page.items" :next-cursor="data.page.nextCursor" :category="slug" />

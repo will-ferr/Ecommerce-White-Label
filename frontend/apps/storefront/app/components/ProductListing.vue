@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ProductCard } from '@whitelabel/api-client'
-import { UiButton } from '@whitelabel/ui'
+import { UiButton, UiIcon } from '@whitelabel/ui'
 
 const props = defineProps<{ initial: ProductCard[]; nextCursor?: string; category?: string; search?: string }>()
 
@@ -33,12 +33,15 @@ async function loadMore() {
 </script>
 
 <template>
-  <div class="space-y-8">
-    <p v-if="products.length === 0" class="rounded-card border border-line bg-surface p-6 text-muted">
-      Nenhum produto encontrado.
-    </p>
+  <div class="space-y-10">
+    <div v-if="products.length === 0" class="flex flex-col items-center gap-3 rounded-card border border-dashed border-line bg-surface px-6 py-12 text-center">
+      <span class="flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary"><UiIcon name="package" :size="22" /></span>
+      <p class="text-muted">Nenhum produto encontrado.</p>
+    </div>
     <ProductGrid v-else :products="products" />
-    <p v-if="failed" role="alert" class="text-sm text-danger">Não foi possível carregar mais produtos. Tente novamente.</p>
-    <UiButton v-if="cursor" :disabled="loading" @click="loadMore">{{ loading ? 'Carregando…' : 'Ver mais produtos' }}</UiButton>
+    <p v-if="failed" role="alert" class="text-center text-sm text-danger">Não foi possível carregar mais produtos. Tente novamente.</p>
+    <div v-if="cursor" class="flex justify-center">
+      <UiButton variant="secondary" size="lg" :disabled="loading" @click="loadMore">{{ loading ? 'Carregando…' : 'Ver mais produtos' }}</UiButton>
+    </div>
   </div>
 </template>
